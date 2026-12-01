@@ -12,7 +12,20 @@
           "package_name": "com.example.porsikita_app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "296940942287-9e1gu9usg01dmo3qna6i75ujqgc7oobm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.porsikita_app",
+            "certificate_hash": "9887ddb3899bb06bc0e23e7621f139edb736f258"
+          }
+        },
+        {
+          "client_id": "296940942287-0gae93134uhdubda0f6uh4170l3n7dnl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAQ78DmrzdlLxJgRCqDqoRxnJz_NFkZwqc"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "296940942287-0gae93134uhdubda0f6uh4170l3n7dnl.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
