@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "296940942287",
+    "project_id": "porsi-kita",
+    "storage_bucket": "porsi-kita.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:296940942287:android:1d9a6fc366103ff56dd8ba",
+        "android_client_info": {
+          "package_name": "com.example.porsikita_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAQ78DmrzdlLxJgRCqDqoRxnJz_NFkZwqc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
