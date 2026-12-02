@@ -1,6 +1,7 @@
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class AuthRepository {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -52,4 +53,19 @@ class AuthRepository {
 
   // Mengambil user yang sedang login
   User? get currentUser => _auth.currentUser;
+
+  Future<void> saveUserRole(String role) async {
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw Exception('User belum login.');
+    }
+
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .update({
+      'role': role,
+    });
+  }
 }

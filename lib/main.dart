@@ -6,6 +6,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/screens/onboarding_screen.dart';
+import 'features/auth/screens/register_screen.dart';
+import 'features/auth/screens/login_screen.dart';
+import 'features/auth/screens/role_selection_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +33,13 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'PorsiKita',
       theme: AppTheme.lightTheme,
-      home: const OnboardingScreen(),
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const OnboardingScreen(),
+        '/register': (context) => const RegisterScreen(),
+        '/login': (context) => const LoginScreen(),
+        '/role-selection': (context) => const RoleSelectionScreen(),
+      },
     );
   }
 }

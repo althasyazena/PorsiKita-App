@@ -43,11 +43,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _finishOnboarding() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Onboarding selesai!'),
-      ),
-    );
+    Navigator.pushReplacementNamed(context, '/register');
   }
 
   @override
