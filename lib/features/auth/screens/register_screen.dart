@@ -22,11 +22,9 @@ class RegisterScreen extends StatelessWidget {
           .collection('users')
           .doc(user.uid);
 
-      final snapshot = await userDoc.get();
+      var snapshot = await userDoc.get();
 
-      final isNewUser = !snapshot.exists;
-
-      if (isNewUser) {
+      if (!snapshot.exists) {
         await userDoc.set({
           'uid': user.uid,
           'name': user.displayName ?? '',
@@ -34,40 +32,25 @@ class RegisterScreen extends StatelessWidget {
           'phone': user.phoneNumber ?? '',
           'createdAt': FieldValue.serverTimestamp(),
         });
+
+        snapshot = await userDoc.get();
       }
 
       if (!context.mounted) return;
 
-      await showDialog(
-        context: context,
-        builder: (dialogContext) {
-          return AlertDialog(
-            title: Text(
-              isNewUser ? 'Registrasi Berhasil!' : 'Berhasil Masuk!',
-            ),
-            content: Text(
-              isNewUser
-                  ? 'Akun Google kamu berhasil didaftarkan. Yuk, pilih peran untuk mulai menggunakan PorsiKita!'
-                  : 'Kamu berhasil masuk menggunakan akun Google.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(dialogContext);
-                },
-                child: const Text('Lanjutkan'),
-              ),
-            ],
-          );
-        },
-      );
+      final role = snapshot.data()?['role'];
 
-      if (!context.mounted) return;
+      String destination;
 
-      Navigator.pushReplacementNamed(
-        context,
-        '/role-selection',
-      );
+      if (role == 'foodProvider') {
+        destination = '/provider-home';
+      } else if (role == 'foodReceiver') {
+        destination = '/receiver-home';
+      } else {
+        destination = '/role-selection';
+      }
+
+      Navigator.pushReplacementNamed(context, destination);
     } catch (e) {
       if (!context.mounted) return;
 
@@ -93,7 +76,6 @@ class RegisterScreen extends StatelessWidget {
             children: [
               const SizedBox(height: 24),
 
-              // Header
               const AuthHeader(
                 title: 'Buat Akun',
                 subtitle: 'Selamatkan makanan bersama BiteBeat',
@@ -101,12 +83,10 @@ class RegisterScreen extends StatelessWidget {
 
               const SizedBox(height: 40),
 
-              // Register Form
               const RegisterForm(),
 
               const SizedBox(height: 24),
 
-              // Social Register
               AuthSocialSection(
                 onGooglePressed: () =>
                     _signUpWithGoogle(context),
@@ -114,7 +94,6 @@ class RegisterScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              // Login Navigation
               AuthSwitchText(
                 question: 'Sudah punya akun?',
                 actionText: 'Masuk',

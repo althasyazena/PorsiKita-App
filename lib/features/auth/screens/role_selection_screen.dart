@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../repositories/auth_repository.dart';
@@ -7,15 +8,15 @@ import '../widgets/role_selection_content.dart';
 import '../widgets/role_continue_button.dart';
 
 class RoleSelectionScreen extends StatefulWidget {
-  final ValueChanged<UserRole>? onContinue;
-
-  const RoleSelectionScreen({super.key, this.onContinue});
+  const RoleSelectionScreen({super.key});
 
   @override
-  State<RoleSelectionScreen> createState() => _RoleSelectionScreenState();
+  State<RoleSelectionScreen> createState() =>
+      _RoleSelectionScreenState();
 }
 
-class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
+class _RoleSelectionScreenState
+    extends State<RoleSelectionScreen> {
   UserRole selectedRole = UserRole.foodReceiver;
   bool _isSaving = false;
 
@@ -37,16 +38,19 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Role berhasil disimpan!')));
+      final route = selectedRole == UserRole.foodProvider
+          ? '/provider-home'
+          : '/receiver-home';
 
-      widget.onContinue?.call(selectedRole);
+      Navigator.pushReplacementNamed(context, route);
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Gagal menyimpan role: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal menyimpan role: $e'),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() {

@@ -19,6 +19,30 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
 
+  // Navigate berdasarkan role user
+  Future<void> _navigateBasedOnRole(String uid) async {
+    final userDoc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .get();
+
+    if (!mounted) return;
+
+    if (!userDoc.exists) {
+      throw Exception('Data pengguna tidak ditemukan.');
+    }
+
+    final role = userDoc.data()?['role'];
+
+    if (role == 'foodProvider') {
+      Navigator.pushReplacementNamed(context, '/provider-home');
+    } else if (role == 'foodReceiver') {
+      Navigator.pushReplacementNamed(context, '/receiver-home');
+    } else {
+      Navigator.pushReplacementNamed(context, '/role-selection');
+    }
+  }
+
   // Email Login
   Future<void> _signInWithEmail(
     String email,
@@ -27,17 +51,18 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await AuthRepository().signInWithEmail(
+      final userCredential = await AuthRepository().signInWithEmail(
         email: email,
         password: password,
       );
 
-      if (!mounted) return;
+      final user = userCredential.user;
 
-      Navigator.pushReplacementNamed(
-        context,
-        '/role-selection',
-      );
+      if (user == null) {
+        throw Exception('User tidak ditemukan.');
+      }
+
+      await _navigateBasedOnRole(user.uid);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
@@ -50,7 +75,9 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Terjadi kesalahan: $e')),
+        SnackBar(
+          content: Text('Terjadi kesalahan: $e'),
+        ),
       );
     } finally {
       if (mounted) {
@@ -87,20 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            snapshot.exists
-                ? 'Berhasil masuk dengan Google!'
-                : 'Akun Google berhasil dibuat!',
-          ),
-        ),
-      );
-
-      Navigator.pushReplacementNamed(
-        context,
-        '/role-selection',
-      );
+      await _navigateBasedOnRole(user.uid);
     } catch (e) {
       if (!mounted) return;
 
@@ -130,7 +144,6 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const SizedBox(height: 24),
 
-              // Header
               const AuthHeader(
                 title: 'Masuk akun',
                 subtitle: 'Selamatkan makanan bersama BiteBeat',
@@ -138,7 +151,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 64),
 
-              // Login Form
               LoginForm(
                 isLoading: _isLoading,
                 onLoginPressed: _signInWithEmail,
@@ -146,14 +158,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 32),
 
-              // Social Login
               AuthSocialSection(
                 onGooglePressed: _signInWithGoogle,
               ),
 
               const SizedBox(height: 32),
 
-              // Register Navigation
               AuthSwitchText(
                 question: 'Belum punya akun?',
                 actionText: 'Daftar',
