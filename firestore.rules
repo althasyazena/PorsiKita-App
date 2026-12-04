@@ -1,15 +1,50 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // User data
     match /users/{userId} {
       allow create: if request.auth != null
                     && request.auth.uid == userId;
 
       allow read, update, delete: if request.auth != null
                                   && request.auth.uid == userId;
+    }
+
+    // Food listings
+    match /foods/{foodId} {
+      // User yang sudah login bisa melihat daftar makanan
+      allow read: if request.auth != null;
+
+      // Hanya provider yang login bisa membuat postingan
+      // dengan providerId miliknya sendiri
+      allow create: if request.auth != null
+                    && request.resource.data.providerId == request.auth.uid;
+
+      // Hanya pemilik postingan yang bisa mengubah atau menghapus
+      allow update: if request.auth != null
+              && resource.data.providerId == request.auth.uid
+              && request.resource.data.providerId == resource.data.providerId;
+
+      allow delete: if request.auth != null
+                    && resource.data.providerId == request.auth.uid;
+    }
+
+    match /claims/{claimId} {
+      allow read: if request.auth != null
+                  && resource.data.providerId == request.auth.uid;
+
+      allow create: if request.auth != null
+                    && request.resource.data.receiverId == request.auth.uid;
+
+      allow update: if request.auth != null
+                    && resource.data.providerId == request.auth.uid
+                    && request.resource.data.providerId == resource.data.providerId
+                    && request.resource.data.foodId == resource.data.foodId
+                    && request.resource.data.receiverId == resource.data.receiverId;
+
+      allow delete: if false;
     }
   }
 }
